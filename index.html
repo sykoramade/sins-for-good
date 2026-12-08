@@ -20,7 +20,7 @@ const CONFIG = {
 
   // label = phone menu, feed = how it reads on the projector
   SINS: [
-    { id: "drink", label: "Just one drink",                feed: "had just one drink",           price: 10 },
+    { id: "drink", label: "“Just one drink”",              feed: "had “just one drink”",           price: 10 },
     { id: "nudes", label: "Sent nudes to the wrong chat",  feed: "sent nudes to the wrong chat", price: 15 },
     { id: "ghost", label: "Ghosted someone",               feed: "ghosted someone",              price: 15 },
     { id: "ex",    label: "Slept with a friend's ex",      feed: "slept with a friend's ex",     price: 25 },
@@ -29,10 +29,10 @@ const CONFIG = {
 
   // CHECK THESE LINKS before the party
   CHARITIES: [
-    { id: "arche",    name: "Die Arche",                team: "kids", url: "https://www.kinderprojekt-arche.de/helfen-sie/geldspende/fur-die-arche-spenden" },
-    { id: "bss",      name: "Björn Schulz Stiftung",    team: "kids", url: "https://bjoern-schulz-stiftung.de/spenden" },
-    { id: "tierheim", name: "Tierheim Berlin",          team: "paws", url: "https://tierschutz-berlin.de/spenden" },
-    { id: "dtb",      name: "Deutscher Tierschutzbund", team: "paws", url: "https://www.tierschutzbund.de/spenden" },
+    { id: "arche",    name: "Die Arche",                desc: "Free meals and support for kids in need",          team: "kids", url: "https://www.kinderprojekt-arche.de/helfen-sie/geldspende/fur-die-arche-spenden" },
+    { id: "bss",      name: "Björn Schulz Stiftung",    desc: "Hospice care for seriously ill children",          team: "kids", url: "https://bjoern-schulz-stiftung.de/spenden" },
+    { id: "tierheim", name: "Tierheim Berlin",          desc: "Berlin's animal shelter, one of Europe's biggest", team: "paws", url: "https://tierschutz-berlin.de/spenden" },
+    { id: "dtb",      name: "Deutscher Tierschutzbund", desc: "Germany's national animal welfare federation",    team: "paws", url: "https://www.tierschutzbund.de/spenden" },
   ],
 };
 /* ========================================================= */
@@ -132,6 +132,7 @@ const CONFIG = {
   <h2>What have you done?</h2>
   <div id="sinList"></div>
   <h2>Who gets your penance?</h2>
+  <p class="sub" style="margin:-4px 0 0">Pick a charity. You'll pay them directly.</p>
   <div id="charityList"></div>
   <h2>Sign your confession</h2>
   <input id="name" type="text" placeholder="Your name" autocomplete="given-name" maxlength="30">
@@ -222,7 +223,7 @@ function initPhone(){
   $("charityList").innerHTML = ["kids","paws"].map(team =>
     `<div class="team ${team}">Team ${team === "kids" ? "Kids" : "Paws"}</div>` +
     CONFIG.CHARITIES.filter(c => c.team === team).map(c =>
-      `<button class="opt" data-charity="${c.id}"><span class="t">${esc(c.name)}</span></button>`
+      `<button class="opt" data-charity="${c.id}"><span class="t">${esc(c.name)}<span class="s">${esc(c.desc)}</span></span></button>`
     ).join("")
   ).join("");
 
@@ -323,14 +324,14 @@ function render(rows){
   $("goalBar").style.width = Math.min(100, total / CONFIG.GOAL * 100) + "%";
   $("goalLeft").textContent = left ? `${eur(left)} to go` : "Goal smashed. Pay up, birthday girl.";
 
-  const top = Object.values(named).sort((a, b) => b.amt - a.amt).slice(0, 5);
+  const top = Object.values(named).sort((a, b) => b.amt - a.amt).slice(0, 3);
   $("board").innerHTML = top.length ? top.map((s, i) =>
     `<div class="lb"><span class="n anton">${i + 1}</span><div class="who"><b>${esc(s.name)}</b><small>${tier(s.amt)}</small></div><span class="amt">${eur(s.amt)}</span></div>`
   ).join("") : `<p class="empty">No sinners yet. Be the first.</p>`;
 
   const latest = rows.slice(-4).reverse();
   $("feed").innerHTML = latest.map(r =>
-    `<p><b>${esc(r.name || "Anonymous")}</b> ${esc(sinPhrase(r.sins || []))}. ${eur(r.amount)} → ${esc(charById[r.charity]?.name || r.charity)}</p>`
+    `<p><b>${esc(r.name || "Anonymous")}</b> ${esc(sinPhrase(r.sins || []))}.</p>`
   ).join("");
 }
 function fit(){

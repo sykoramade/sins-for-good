@@ -21,7 +21,7 @@ Your job is mostly wiring and shipping, not building from scratch. Change the co
 - The phone form writes one row to Supabase, then redirects to the charity's donation page.
 - The projector re-reads all rows every 3 seconds and recalculates everything.
 
-**Projector shows:** running total, number of sinners, Team Kids vs Team Paws race, group goal with Andrijana's dare, top 5 named sinners (grouped by name, case-insensitive), and the last 4 confessions.
+**Projector shows:** running total, number of sinners, Team Kids vs Team Paws race, group goal with Andrijana's dare, top 3 named sinners (grouped by name, case-insensitive), and the last 4 confessions (name and sins only, no amounts or charity).
 
 **Phone form, one screen:** tick sins → pick charity → type name (or tick "Stay anonymous", which shows a nudge) → "Pay €X to [charity] →".
 
