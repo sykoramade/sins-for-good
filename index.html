@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sins for Good</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+/* ======================= EDIT THIS ======================= */
+const CONFIG = {
+  // Leave both empty to run in demo mode (data stays in this browser only).
+  SUPABASE_URL: "https://mypvkhamkunnftfzljsq.supabase.co",   // e.g. "https://abcd1234.supabase.co"
+  SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15cHZraGFta3VubmZ0ZnpsanNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2NzMzNjcsImV4cCI6MjA2MzI0OTM2N30.15kXAIG0f5ntQur8ao1b3eAuwW-soAQb6bS9nkLS280",   // the anon / publishable key
+
+  GOAL: 500,                     // placeholder, confirm before party
+  DARE: "sings a song of the top sinner's choice",  // placeholder
+
+  // label = phone menu, feed = how it reads on the projector
+  SINS: [
+    { id: "drink", label: "Just one drink",                feed: "had just one drink",           price: 10 },
+    { id: "nudes", label: "Sent nudes to the wrong chat",  feed: "sent nudes to the wrong chat", price: 15 },
+    { id: "ghost", label: "Ghosted someone",               feed: "ghosted someone",              price: 15 },
+    { id: "ex",    label: "Slept with a friend's ex",      feed: "slept with a friend's ex",     price: 25 },
+    { id: "full",  label: "Full degenerate",               feed: "went full degenerate",         price: 50 },
+  ],
+
+  // CHECK THESE LINKS before the party
+  CHARITIES: [
+    { id: "arche",    name: "Die Arche",                team: "kids", url: "https://www.kinderprojekt-arche.de/helfen-sie/geldspende/fur-die-arche-spenden" },
+    { id: "bss",      name: "Björn Schulz Stiftung",    team: "kids", url: "https://bjoern-schulz-stiftung.de/spenden" },
+    { id: "tierheim", name: "Tierheim Berlin",          team: "paws", url: "https://tierschutz-berlin.de/spenden" },
+    { id: "dtb",      name: "Deutscher Tierschutzbund", team: "paws", url: "https://www.tierschutzbund.de/spenden" },
+  ],
+};
+/* ========================================================= */
+</script>
+<style>
+  :root{
+    --bg:#0d0b0c; --card:#1a1617; --line:#2a2224; --track:#2e2426;
+    --pink:#ff4f73; --yellow:#f2c14e; --text:#f3eee9; --muted:#a39a96;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+  .anton{font-family:Anton,Impact,sans-serif;font-weight:400}
+  button{font:inherit;cursor:pointer}
+
+  /* ---------------- PHONE ---------------- */
+  #phone{max-width:480px;margin:0 auto;padding:28px 20px 120px;min-height:100vh}
+  .kicker{letter-spacing:.18em;text-transform:uppercase;font-weight:700;font-size:12px;color:var(--muted)}
+  .ptitle{font-size:64px;line-height:.9;color:var(--pink);margin:10px 0 6px}
+  .sub{color:var(--muted);margin-bottom:24px}
+  h2{font-size:20px;margin:24px 0 12px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);
+       border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;color:var(--text)}
+  .opt .t{flex:1;font-weight:700}
+  .opt .p{color:var(--yellow);font-weight:800}
+  .opt .s{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+  .opt.on{border-color:var(--pink);background:#2a1519}
+  .opt .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);flex:none}
+  .opt.on .box{background:var(--pink);border-color:var(--pink)}
+  .team{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 8px}
+  .team.kids{color:var(--yellow)} .team.paws{color:var(--pink)}
+  input[type=text]{width:100%;font:inherit;font-size:18px;padding:16px;border-radius:14px;border:2px solid var(--line);
+       background:var(--card);color:var(--text)}
+  input[type=text]:focus{outline:none;border-color:var(--pink)}
+  .anon{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--muted);font-size:14px}
+  .nudge{color:var(--pink);font-size:14px;margin-top:8px;min-height:20px}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+       background:linear-gradient(transparent,var(--bg) 30%)}
+  .cta{display:block;width:100%;max-width:440px;margin:0 auto;padding:18px;border:0;border-radius:14px;
+       background:var(--pink);color:#fff;font-weight:800;font-size:18px;text-align:center;text-decoration:none}
+  .cta:disabled{opacity:.35}
+  .back{background:none;border:0;color:var(--muted);margin-bottom:12px}
+  .big{font-size:96px;color:var(--yellow);line-height:1}
+  .hidden{display:none!important}
+
+  /* ---------------- PROJECTOR ---------------- */
+  #screen{position:fixed;inset:0;overflow:hidden}
+  .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;
+         display:grid;grid-template-columns:520px 584px 560px;column-gap:56px;padding:64px 72px}
+  .col{display:flex;flex-direction:column;min-height:0}
+  .s-kicker{letter-spacing:.16em;text-transform:uppercase;font-weight:700;font-size:21px;color:var(--muted)}
+  .s-title{font-size:160px;line-height:.86;color:var(--pink);margin-top:34px}
+  .qr{width:340px;height:340px;background:#f3eee9;border-radius:24px;margin-top:auto;display:grid;place-items:center;padding:26px}
+  .qr svg{width:100%;height:100%}
+  .tag{font-size:28px;margin-top:40px;color:var(--text)}
+  .total{font-size:180px;line-height:1;color:var(--yellow);margin-top:10px}
+  .count{color:var(--muted);font-size:22px;margin-top:14px}
+  .s-h{font-size:27px;font-weight:700;margin:44px 0 20px}
+  .row{display:flex;justify-content:space-between;font-size:25px;font-weight:700;margin-bottom:12px}
+  .row span:last-child{font-weight:500}
+  .track{height:28px;background:var(--track);border-radius:99px;overflow:hidden;margin-bottom:34px}
+  .fill{height:100%;border-radius:99px;transition:width .8s ease}
+  .kids{color:var(--yellow)} .paws{color:var(--pink)}
+  .goal{margin-top:auto;border:2px dashed var(--pink);border-radius:18px;padding:30px 32px}
+  .goal b{font-size:27px;display:block;margin-bottom:18px;line-height:1.2}
+  .goal .track{height:20px;margin-bottom:14px}
+  .goal small{color:var(--muted);font-size:20px}
+  .lb{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;
+      padding:0 20px;height:86px;margin-bottom:14px}
+  .lb .n{font-size:40px;color:var(--muted);width:56px}
+  .lb .who{flex:1;min-width:0}
+  .lb .who b{display:block;font-size:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb .who small{color:var(--muted);font-size:18px}
+  .lb .amt{color:var(--yellow);font-weight:800;font-size:30px}
+  .feed p{font-size:23px;line-height:1.35;margin-bottom:12px}
+  .empty{color:var(--muted);font-size:22px}
+  #tabs{position:fixed;top:0;left:0;right:0;height:52px;z-index:10;display:flex;gap:8px;align-items:center;
+        padding:0 12px;background:#000;border-bottom:1px solid var(--line)}
+  #tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700}
+  #tabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+  body.mock #screen{top:52px}
+  body.mock #phone{padding-top:80px}
+  body.mock .qr{cursor:pointer}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--yellow);color:#000;
+         font-weight:700;padding:14px 18px;border-radius:12px;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="tabs" class="hidden"><button data-tab="screen" class="on">Projector</button><button data-tab="phone">Guest phone</button></div>
+<div id="toast" class="hidden"></div>
+
+<!-- ============ PHONE (?give) ============ -->
+<main id="phone" class="hidden">
+  <div class="kicker">12.12. · Andrijana's birthday</div>
+  <h1 class="ptitle anton">SINS FOR GOOD</h1>
+  <p class="sub">Confess your sins. Pay your penance. All of it goes to charity.</p>
+  <h2>What have you done?</h2>
+  <div id="sinList"></div>
+  <h2>Who gets your penance?</h2>
+  <div id="charityList"></div>
+  <h2>Sign your confession</h2>
+  <input id="name" type="text" placeholder="Your name" autocomplete="given-name" maxlength="30">
+  <label class="anon"><input id="anon" type="checkbox"> Stay anonymous</label>
+  <div class="nudge" id="nudge"></div>
+  <div class="bar"><button class="cta" id="next" disabled>Pick at least one sin</button></div>
+</main>
+
+<!-- ============ PROJECTOR ============ -->
+<div id="screen" class="hidden">
+  <div class="stage" id="stage">
+    <div class="col">
+      <div class="s-kicker">12.12. · Andrijana's birthday</div>
+      <div class="s-title anton">SINS<br>FOR<br>GOOD</div>
+      <div class="qr" id="qr"></div>
+      <div class="tag">Scan. Confess. Pay your penance.</div>
+    </div>
+    <div class="col">
+      <div class="s-kicker">Sins confessed tonight</div>
+      <div class="total anton" id="total">€0</div>
+      <div class="count" id="count">0 sinners</div>
+      <div class="s-h">The race</div>
+      <div class="row kids"><span>Team Kids</span><span id="kidsAmt" style="color:var(--text)">€0</span></div>
+      <div class="track"><div class="fill" id="kidsBar" style="background:var(--yellow);width:0"></div></div>
+      <div class="row paws"><span>Team Paws</span><span id="pawsAmt" style="color:var(--text)">€0</span></div>
+      <div class="track"><div class="fill" id="pawsBar" style="background:var(--pink);width:0"></div></div>
+      <div class="goal">
+        <b id="goalText"></b>
+        <div class="track"><div class="fill" id="goalBar" style="background:var(--pink);width:0"></div></div>
+        <small id="goalLeft"></small>
+      </div>
+    </div>
+    <div class="col">
+      <div class="s-h" style="margin-top:0">Biggest sinners</div>
+      <div id="board"></div>
+      <div class="s-h" style="margin-top:30px">Just confessed</div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => "€" + Math.round(n).toLocaleString("de-DE");
+const sinById = Object.fromEntries(CONFIG.SINS.map(s => [s.id, s]));
+const charById = Object.fromEntries(CONFIG.CHARITIES.map(c => [c.id, c]));
+const LIVE = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
+const LS = "sfg_pledges";
+const MOCK = window.SFG_MOCK === true;   // click-through mock: in-memory data, no redirect
+let MEM = [];
+
+/* ---------- data: Supabase REST, or localStorage demo ---------- */
+function headers(){
+  const h = { apikey: CONFIG.SUPABASE_KEY, "Content-Type": "application/json" };
+  if (CONFIG.SUPABASE_KEY.startsWith("eyJ")) h.Authorization = "Bearer " + CONFIG.SUPABASE_KEY;
+  return h;
+}
+async function addPledge(p){
+  if (MOCK){ MEM.push({ ...p, id: Date.now(), created_at: new Date().toISOString() }); return; }
+  if (!LIVE){
+    const all = JSON.parse(localStorage.getItem(LS) || "[]");
+    all.push({ ...p, id: Date.now(), created_at: new Date().toISOString() });
+    localStorage.setItem(LS, JSON.stringify(all));
+    return;
+  }
+  const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/pledges", {
+    method: "POST", headers: { ...headers(), Prefer: "return=minimal" }, body: JSON.stringify(p)
+  });
+  if (!r.ok) throw new Error(await r.text());
+}
+async function getPledges(){
+  if (MOCK) return MEM;
+  if (!LIVE) return JSON.parse(localStorage.getItem(LS) || "[]");
+  const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/pledges?select=*&order=created_at.asc&limit=5000", { headers: headers() });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+/* ======================= PHONE ======================= */
+function initPhone(){
+  $("phone").classList.remove("hidden");
+  const state = { sins: new Set(), charity: null };
+
+  $("sinList").innerHTML = CONFIG.SINS.map(s =>
+    `<button class="opt" data-sin="${s.id}"><span class="box"></span><span class="t">${esc(s.label)}</span><span class="p">${eur(s.price)}</span></button>`
+  ).join("");
+  $("charityList").innerHTML = ["kids","paws"].map(team =>
+    `<div class="team ${team}">Team ${team === "kids" ? "Kids" : "Paws"}</div>` +
+    CONFIG.CHARITIES.filter(c => c.team === team).map(c =>
+      `<button class="opt" data-charity="${c.id}"><span class="t">${esc(c.name)}</span></button>`
+    ).join("")
+  ).join("");
+
+  const total = () => [...state.sins].reduce((a, id) => a + sinById[id].price, 0);
+  const name = () => $("anon").checked ? "" : $("name").value.trim();
+
+  function refresh(){
+    const b = $("next"), c = charById[state.charity];
+    const ok = state.sins.size && c && (name() || $("anon").checked);
+    b.disabled = !ok;
+    b.textContent = !state.sins.size ? "Pick at least one sin"
+      : !c ? `${eur(total())} · pick a charity`
+      : !ok ? "Sign with your name"
+      : `Pay ${eur(total())} to ${c.name} →`;
+    $("nudge").textContent = $("anon").checked ? "Sure? Named sinners make the leaderboard. Cowards don't." : "";
+  }
+
+  $("sinList").onclick = e => {
+    const el = e.target.closest("[data-sin]"); if (!el) return;
+    const id = el.dataset.sin;
+    state.sins.has(id) ? state.sins.delete(id) : state.sins.add(id);
+    el.classList.toggle("on"); refresh();
+  };
+  $("charityList").onclick = e => {
+    const el = e.target.closest("[data-charity]"); if (!el) return;
+    state.charity = el.dataset.charity;
+    document.querySelectorAll("[data-charity]").forEach(x => x.classList.toggle("on", x === el));
+    refresh();
+  };
+  $("name").value = localStorage.getItem("sfg_name") || "";
+  $("name").oninput = refresh;
+  $("anon").onchange = () => { $("name").disabled = $("anon").checked; refresh(); };
+
+  $("next").onclick = async () => {
+    const b = $("next"); b.disabled = true; b.textContent = "Sending…";
+    const c = charById[state.charity];
+    const p = { name: name() || null, sins: [...state.sins], amount: total(), charity: c.id };
+    try { await addPledge(p); }
+    catch (err) { alert("Couldn't save. Check your connection and try again."); return refresh(); }
+    if (p.name) localStorage.setItem("sfg_name", p.name);
+    if (MOCK){
+      toast(`Saved. On the real site this now opens ${c.name}'s donation page.`);
+      state.sins.clear(); state.charity = null;
+      document.querySelectorAll("#phone .opt.on").forEach(x => x.classList.remove("on"));
+      refresh(); setTimeout(() => tab("screen"), 900); return;
+    }
+    location.href = c.url;   // straight to the charity's donation page
+  };
+  refresh();
+}
+
+/* ===================== PROJECTOR ===================== */
+function tier(n){ return n >= 100 ? "Lost Cause" : n >= 50 ? "Certified Degenerate" : "Repeat Offender"; }
+function sinPhrase(ids){
+  const f = ids.map(id => sinById[id]?.feed).filter(Boolean);
+  if (f.length <= 1) return f[0] || "confessed";
+  if (f.length === 2) return f.join(" and ");
+  return `${f[0]}, ${f[1]} and ${f.length - 2} more`;
+}
+let shownTotal = 0;
+function countUp(to){
+  const from = shownTotal; shownTotal = to;
+  if (from === to) return;
+  const t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1, (t - t0) / 900);
+    $("total").textContent = eur(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function render(rows){
+  const total = rows.reduce((a, r) => a + r.amount, 0);
+  const team = t => rows.filter(r => charById[r.charity]?.team === t).reduce((a, r) => a + r.amount, 0);
+  const kids = team("kids"), paws = team("paws");
+  const max = Math.max(kids, paws, 1);
+
+  const named = {};
+  let anon = 0;
+  rows.forEach(r => {
+    const n = (r.name || "").trim();
+    if (!n) { anon++; return; }
+    const k = n.toLowerCase();
+    (named[k] ||= { name: n, amt: 0 }).amt += r.amount;
+  });
+  const sinners = Object.keys(named).length + anon;
+
+  countUp(total);
+  $("count").textContent = `${sinners} sinner${sinners === 1 ? "" : "s"}`;
+  $("kidsAmt").textContent = eur(kids);
+  $("pawsAmt").textContent = eur(paws);
+  $("kidsBar").style.width = (kids / max * 100) + "%";
+  $("pawsBar").style.width = (paws / max * 100) + "%";
+
+  const left = Math.max(0, CONFIG.GOAL - total);
+  $("goalText").textContent = left
+    ? `Unlock at ${eur(CONFIG.GOAL)}: Andrijana ${CONFIG.DARE}`
+    : `UNLOCKED! Andrijana ${CONFIG.DARE}`;
+  $("goalBar").style.width = Math.min(100, total / CONFIG.GOAL * 100) + "%";
+  $("goalLeft").textContent = left ? `${eur(left)} to go` : "Goal smashed. Pay up, birthday girl.";
+
+  const top = Object.values(named).sort((a, b) => b.amt - a.amt).slice(0, 5);
+  $("board").innerHTML = top.length ? top.map((s, i) =>
+    `<div class="lb"><span class="n anton">${i + 1}</span><div class="who"><b>${esc(s.name)}</b><small>${tier(s.amt)}</small></div><span class="amt">${eur(s.amt)}</span></div>`
+  ).join("") : `<p class="empty">No sinners yet. Be the first.</p>`;
+
+  const latest = rows.slice(-4).reverse();
+  $("feed").innerHTML = latest.map(r =>
+    `<p><b>${esc(r.name || "Anonymous")}</b> ${esc(sinPhrase(r.sins || []))}. ${eur(r.amount)} → ${esc(charById[r.charity]?.name || r.charity)}</p>`
+  ).join("");
+}
+function fit(){
+  const el = $("screen"); if (!el.clientWidth) return;
+  const s = Math.min(el.clientWidth / 1920, el.clientHeight / 1080);
+  $("stage").style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+function initScreen(){
+  $("screen").classList.remove("hidden");
+  fit(); addEventListener("resize", fit);
+
+  const url = location.origin + location.pathname + "?give";
+  try {
+    const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    $("qr").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  } catch (e) { $("qr").textContent = "[QR CODE]"; }
+
+  if (MOCK) MEM = seedRows();
+  else if (!LIVE && new URLSearchParams(location.search).has("seed")) localStorage.setItem(LS, JSON.stringify(seedRows()));
+  const tick = window.tick = () => getPledges().then(render).catch(e => console.warn(e));
+  tick(); setInterval(tick, 3000);
+  addEventListener("storage", tick);
+}
+function seedRows(){
+  return [
+    ["Guest A", ["full","ex","ghost","drink"], "arche"], ["Guest B", ["full"], "bss"],
+    ["Guest C", ["full"], "tierheim"], ["Guest D", ["ex","drink"], "dtb"],
+    ["Guest A", ["ex","drink"], "arche"], [null, ["drink"], "tierheim"],
+    ["Guest E", ["ex"], "arche"], ["Guest B", ["ex"], "tierheim"], ["Guest D", ["nudes"], "tierheim"],
+  ].map(([name, sins, charity], i) => ({ id: i, name, sins, charity,
+    amount: sins.reduce((a, s) => a + sinById[s].price, 0), created_at: new Date().toISOString() }));
+}
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 3500); }
+function tab(name){
+  $("screen").classList.toggle("hidden", name !== "screen");
+  $("phone").classList.toggle("hidden", name !== "phone");
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  window.scrollTo(0, 0); fit();
+  if (name === "screen" && window.tick) window.tick();
+}
+function initMock(){
+  document.body.classList.add("mock");
+  $("tabs").classList.remove("hidden");
+  $("tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); };
+  initPhone(); initScreen();
+  $("qr").onclick = () => tab("phone");
+  tab("screen");
+}
+
+MOCK ? initMock() : new URLSearchParams(location.search).has("give") ? initPhone() : initScreen();
+</script>
+</body>
+</html>
