@@ -117,6 +117,50 @@ const CONFIG = {
   body.mock .qr{cursor:pointer}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--yellow);color:#000;
          font-weight:700;padding:14px 18px;border-radius:12px;max-width:90vw;text-align:center}
+
+  /* ---------------- PHONE INTRO ---------------- */
+  #intro{position:fixed;inset:0;z-index:5;overflow:hidden;cursor:pointer}
+  #intro .light{position:absolute;inset:0;background:var(--pink);transition:opacity .7s .45s}
+  .door{position:absolute;inset:0;background:var(--bg);transition:transform 1.1s cubic-bezier(.75,0,.2,1)}
+  .door.l{clip-path:inset(0 calc(50% - 1px) 0 0)} .door.r{clip-path:inset(0 0 0 50%)}
+  .door div{position:absolute;left:0;right:0;top:6%;text-align:center;line-height:1.02;color:var(--pink);
+            font-size:min(54vw,20vh);font-size:min(54vw,22.5svh)}
+  .go{position:absolute;left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));transition:opacity .2s}
+  .go p{text-align:center;margin-bottom:14px;font-weight:500}
+  .go .cta{color:#190307}
+  .dark{position:absolute;inset:0;background:#000;display:grid;place-items:center;transition:opacity .8s}
+  .word{font-size:min(20vw,20vh);line-height:.98;text-transform:uppercase;text-align:center;padding:0 5vw;animation:hit .72s cubic-bezier(.1,.9,.2,1) both}
+  .word.last{color:var(--pink);font-size:min(29vw,29vh);animation-duration:1.1s}
+  .skip{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:44px;padding:0 12px;background:none;border:0;color:var(--muted)}
+  #intro.lit .dark{opacity:0;pointer-events:none} #intro.lit .skip{display:none}
+  #intro.lit .go{animation:up .6s .9s both}
+  #intro.open .door.l{transform:translateX(-52%)} #intro.open .door.r{transform:translateX(52%)}
+  #intro.open .light,#intro.open .go{opacity:0}
+  #intro.open .go{animation:none}
+  @keyframes hit{0%{opacity:0;transform:scale(1.5)}28%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(.95)}}
+  @keyframes up{from{opacity:0;transform:translateY(20px)}}
+  @media(prefers-reduced-motion:reduce){#intro,#intro *{animation:none!important;transition:none!important}}
+
+  /* ---------------- EFFECTS ---------------- */
+  .glass{position:relative;width:max-content}
+  .glass i{position:absolute;inset:0;font-style:normal;clip-path:polygon(0 0,0 0,0 0,0 0);pointer-events:none}
+  .glass .g1{color:#ffc2ce;transform:translate(9px,-5px)}
+  .glass .g2{color:#fff;transform:translate(-5px,3px)}
+  .totalwrap{position:relative;margin-top:10px}
+  .total{display:inline-block;margin:0;transform-origin:0 60%}
+  .plus{position:absolute;right:0;top:-34px;font-size:84px;line-height:1;color:var(--pink);opacity:0}
+  .track{position:relative}
+  #board{position:relative;min-height:300px}
+  .lb{position:relative;width:100%;overflow:hidden}
+  .lb.hot{border-color:var(--pink);background:#3a1620}
+  .lb.hot .who small{color:#ffb3c1}
+  .lb::after{content:"";position:absolute;inset:0;transform:translateX(-110%);
+    background:linear-gradient(105deg,transparent 0 40%,#ffffff59 40% 54%,transparent 54% 57%,#ffffff8c 57% 60%,transparent 60%)}
+  .lb.hot::after{transform:translateX(110%);transition:transform .8s .55s cubic-bezier(.5,0,.2,1)}
+  .takeover{position:absolute;left:-1200px;right:-1200px;top:270px;height:540px;background:var(--pink);color:#190307;z-index:5;
+    display:grid;place-items:center;text-align:center;overflow:hidden}
+  .takeover p{font-size:44px;font-weight:800}
+  .takeover b{display:block;font-weight:400;line-height:1.12;text-transform:uppercase;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -141,18 +185,27 @@ const CONFIG = {
   <div class="bar"><button class="cta" id="next" disabled>Pick at least one sin</button></div>
 </main>
 
+<!-- ============ PHONE INTRO (first scan only) ============ -->
+<section id="intro" class="hidden">
+  <div class="light"></div>
+  <div class="door l"><div class="anton">SINS<br>FOR<br>GOOD</div></div>
+  <div class="door r" aria-hidden="true"><div class="anton">SINS<br>FOR<br>GOOD</div></div>
+  <div class="go"><p>Andrijana's birthday, 12.12.</p><button class="cta">Confess</button></div>
+  <div class="dark"><div id="word"></div><button class="skip">Skip</button></div>
+</section>
+
 <!-- ============ PROJECTOR ============ -->
 <div id="screen" class="hidden">
   <div class="stage" id="stage">
     <div class="col">
       <div class="s-kicker">12.12. · Andrijana's birthday</div>
-      <div class="s-title anton">SINS<br>FOR<br>GOOD</div>
+      <div class="s-title anton glass">SINS<br>FOR<br>GOOD<i class="g1" id="g1" aria-hidden="true">SINS<br>FOR<br>GOOD</i><i class="g2" id="g2" aria-hidden="true">SINS<br>FOR<br>GOOD</i></div>
       <div class="qr" id="qr"></div>
       <div class="tag">Scan. Confess. Pay your penance.</div>
     </div>
     <div class="col">
       <div class="s-kicker">Sins confessed tonight</div>
-      <div class="total anton" id="total">€0</div>
+      <div class="totalwrap"><span class="total anton" id="total">€0</span><span class="plus anton" id="plus"></span></div>
       <div class="count" id="count">0 sinners</div>
       <div class="s-h">The race</div>
       <div class="row kids"><span>Team Kids</span><span id="kidsAmt" style="color:var(--text)">€0</span></div>
@@ -171,6 +224,7 @@ const CONFIG = {
       <div class="s-h" style="margin-top:30px">Just confessed</div>
       <div class="feed" id="feed"></div>
     </div>
+    <div class="takeover hidden" id="takeover"><div><p>New biggest sinner</p><b class="anton" id="tkName"></b><p id="tkAmt"></p></div></div>
   </div>
 </div>
 
@@ -275,8 +329,35 @@ function initPhone(){
   refresh();
 }
 
+function playIntro(){
+  if (localStorage.getItem("sfg_intro")) return;
+  const intro = $("intro"), words = ["Just one drink?", "Ghosted someone?", "A friend's ex?", "We know."];
+  let timers = [];
+  const later = (f, ms) => timers.push(setTimeout(f, ms));
+  const light = () => { timers.forEach(clearTimeout); timers = []; intro.classList.add("lit"); };
+  const block = on => { $("phone").inert = on; document.body.style.overflow = on ? "hidden" : ""; };
+  intro.classList.remove("hidden"); block(true);
+  intro.onclick = () => {
+    if (!intro.classList.contains("lit")) return light();
+    localStorage.setItem("sfg_intro", "1");
+    intro.classList.add("open"); block(false);
+    setTimeout(() => intro.remove(), 1300);
+  };
+  if (calm.matches) return light();
+  // wait for the headline font so the first word doesn't flash in a fallback
+  Promise.race([document.fonts.load("1em Anton"), new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(() => {
+    if (intro.classList.contains("lit")) return;
+    words.forEach((w, i) => later(() => {
+      const d = document.createElement("div");
+      d.className = "word anton" + (i === words.length - 1 ? " last" : ""); d.textContent = w;
+      $("word").replaceChildren(d);
+    }, 350 + i * 720));
+    later(light, 350 + words.length * 720 + 430);
+  });
+}
+
 /* ===================== PROJECTOR ===================== */
-function tier(n){ return n >= 100 ? "Lost Cause" : n >= 50 ? "Certified Degenerate" : "Repeat Offender"; }
+function tier(n){ return n >= 100 ? "Lost Cause" : "Repeat Offender"; }
 function sinPhrase(ids){
   const f = ids.map(id => sinById[id]?.feed).filter(Boolean);
   if (f.length <= 1) return f[0] || "confessed";
@@ -324,15 +405,97 @@ function render(rows){
   $("goalBar").style.width = Math.min(100, total / CONFIG.GOAL * 100) + "%";
   $("goalLeft").textContent = left ? `${eur(left)} to go` : "Goal smashed. Pay up, birthday girl.";
 
-  const top = Object.values(named).sort((a, b) => b.amt - a.amt).slice(0, 3);
-  $("board").innerHTML = top.length ? top.map((s, i) =>
-    `<div class="lb"><span class="n anton">${i + 1}</span><div class="who"><b>${esc(s.name)}</b><small>${tier(s.amt)}</small></div><span class="amt">${eur(s.amt)}</span></div>`
-  ).join("") : `<p class="empty">No sinners yet. Be the first.</p>`;
+  const top = Object.entries(named).map(([key, s]) => ({ key, ...s })).sort((a, b) => b.amt - a.amt).slice(0, 3);
+  if (lastTotal !== null && total > lastTotal) celebrate(total - lastTotal);
+  lastTotal = total;
+  updateBoard(top);
 
-  const latest = rows.slice(-4).reverse();
-  $("feed").innerHTML = latest.map(r =>
-    `<p><b>${esc(r.name || "Anonymous")}</b> ${esc(sinPhrase(r.sins || []))}.</p>`
+  $("feed").innerHTML = rows.slice(-4).reverse().map(r =>
+    `<p data-id="${Number(r.id)}"><b>${esc(r.name || "Anonymous")}</b> ${esc(sinPhrase(r.sins || []))}.</p>`
   ).join("");
+  const newest = rows.length ? Math.max(...rows.map(r => Number(r.id))) : 0;
+  if (lastId !== null) $("feed").querySelectorAll("p").forEach(p => {
+    if (+p.dataset.id > lastId) anim(p, [{ opacity: 0, transform: "translateX(80px)", color: "#ff4f73" }, { opacity: 1, transform: "none", color: "#ff4f73", offset: .3 }, { color: "#f3eee9" }], 2200);
+  });
+  lastId = newest;
+}
+
+/* ---------- effects ---------- */
+let lastTotal = null, lastId = null, shown = null, latest = [], holding = false;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const anim = (el, frames, duration, opts) => calm.matches ? null : el.animate(frames, { duration, easing: "cubic-bezier(.2,.8,.2,1)", ...opts });
+
+function shimmer(){   // hard-edged glint: two offset copies of the title seen through moving slanted slots
+  const slot = (x, w) => `polygon(${x + 16}% -5%, ${x + 16 + w}% -5%, ${x - 16 + w}% 105%, ${x - 16}% 105%)`;
+  const go = (id, from, w) => anim($(id), [{ clipPath: slot(from, w) }, { clipPath: slot(from + 175, w) }], 1300, { easing: "cubic-bezier(.45,0,.3,1)" });
+  go("g1", -45, 24); go("g2", -55, 5);
+}
+function celebrate(plus){
+  shimmer();
+  anim($("total"), [{ transform: "scale(1)", color: "#fff" }, { transform: "scale(1.16)", color: "#fff", offset: .25 }, { transform: "scale(1)", color: "#f2c14e" }], 1100);
+  $("plus").textContent = "+" + eur(plus);
+  anim($("plus"), [{ opacity: 0, transform: "translateY(70px) scale(.6)" }, { opacity: 1, transform: "none", offset: .18 }, { opacity: 1, transform: "none", offset: .75 }, { opacity: 0, transform: "translateY(-40px)" }], 2600);
+}
+function updateBoard(top){
+  latest = top;
+  if (holding) return;
+  if (shown?.length && top.length && top[0].key !== shown[0].key && !calm.matches){
+    holding = true; takeover(top[0]);
+    setTimeout(() => { holding = false; drawBoard(latest); }, 2900);   // let the banner clear first
+  } else drawBoard(top);
+}
+function takeover(s){
+  const t = $("takeover");
+  $("tkName").textContent = s.name;
+  $("tkName").style.fontSize = Math.min(300, 3000 / s.name.length) + "px";
+  $("tkAmt").textContent = `${eur(s.amt)} of penance`;
+  t.classList.remove("hidden");
+  const p = (a, b) => `polygon(${a}% 0, ${b}% 0, ${b - 8}% 100%, ${a - 8}% 100%)`;
+  anim(t, [{ clipPath: p(0, 0) }, { clipPath: p(0, 116), offset: .17 }, { clipPath: p(0, 116), offset: .83 }, { clipPath: p(116, 116) }], 3200, { easing: "linear" }).onfinish = () => t.classList.add("hidden");
+  anim(t.firstElementChild, [{ transform: "translateX(-160px)" }, { transform: "translateX(0)", offset: .25 }, { transform: "translateX(30px)" }], 3200, { easing: "linear" });
+}
+function drawBoard(top){
+  const box = $("board"), old = new Map([...box.querySelectorAll(".lb:not(.gone)")].map(el => [el.dataset.key, { el, y: el.offsetTop }]));
+  const before = (shown || []).map(s => s.key), first = shown === null;
+  if (!top.length){ box.innerHTML = `<p class="empty">No sinners yet. Be the first.</p>`; shown = top; return; }
+  box.querySelector(".empty")?.remove();
+  const rows = top.map((s, i) => {
+    const had = old.get(s.key), el = had ? had.el : document.createElement("div");
+    if (!had){ el.className = "lb"; el.dataset.key = s.key;
+      el.innerHTML = `<span class="n anton"></span><div class="who"><b></b><small></small></div><span class="amt"></span>`; }
+    old.delete(s.key);
+    el.querySelector(".n").textContent = i + 1;
+    el.querySelector("b").textContent = s.name;
+    el.querySelector(".amt").textContent = eur(s.amt);
+    if (!el.classList.contains("hot")) el.querySelector("small").textContent = tier(s.amt);
+    return { s, i, el, had };
+  });
+  old.forEach(({ el, y }) => {   // dropped off the board
+    el.classList.add("gone");
+    el.style.cssText = `position:absolute;top:${y}px;left:0`;
+    const a = anim(el, [{ opacity: 1 }, { opacity: 0, transform: "translateY(110px) rotate(3deg)" }], 600, { fill: "forwards" });
+    a ? a.onfinish = () => el.remove() : el.remove();
+  });
+  rows.forEach(r => { if (box.children[r.i] !== r.el) box.insertBefore(r.el, box.children[r.i] || null); });
+  if (!first) rows.forEach(({ s, i, el, had }) => {
+    const was = before.indexOf(s.key), dy = had ? had.y - el.offsetTop : 0;
+    if (!had){
+      heat(el, s, "New on the board");
+      anim(el, [{ transform: "translateX(700px)" }, { transform: "translateX(-18px)", offset: .7 }, { transform: "none" }], 800);
+    } else if (was > i){
+      const passed = top.slice(i + 1).find(o => before.includes(o.key) && before.indexOf(o.key) < was);
+      heat(el, s, passed ? `Just passed ${passed.name}` : "Moving up");
+      el.style.zIndex = 2;
+      const a = anim(el, [{ transform: `translateY(${dy}px)` }, { transform: `translateY(${dy}px) scale(1.07)`, offset: .25 }, { transform: "translateY(0) scale(1.07)", offset: .75 }, { transform: "none" }], 1200, { easing: "ease-in-out" });
+      a ? a.onfinish = () => el.style.zIndex = "" : el.style.zIndex = "";
+    } else if (dy) anim(el, [{ transform: `translateY(${dy}px)` }, { transform: `translateY(${dy}px)`, offset: .3 }, { transform: "none" }], 1000);
+  });
+  shown = top;
+}
+function heat(el, s, note){
+  el.classList.add("hot"); el.querySelector("small").textContent = note;
+  clearTimeout(el.cool);
+  el.cool = setTimeout(() => { el.classList.remove("hot"); el.querySelector("small").textContent = tier((shown.find(x => x.key === s.key) || s).amt); }, 4500);
 }
 function fit(){
   const el = $("screen"); if (!el.clientWidth) return;
@@ -352,7 +515,7 @@ function initScreen(){
   if (MOCK) MEM = seedRows();
   else if (!LIVE && new URLSearchParams(location.search).has("seed")) localStorage.setItem(LS, JSON.stringify(seedRows()));
   const tick = window.tick = () => getPledges().then(render).catch(e => console.warn(e));
-  tick(); setInterval(tick, 3000);
+  tick(); setInterval(tick, 3000); setInterval(shimmer, 7000);
   addEventListener("storage", tick);
 }
 function seedRows(){
@@ -382,7 +545,7 @@ function initMock(){
   tab("screen");
 }
 
-MOCK ? initMock() : new URLSearchParams(location.search).has("give") ? initPhone() : initScreen();
+MOCK ? initMock() : new URLSearchParams(location.search).has("give") ? (initPhone(), playIntro()) : initScreen();
 </script>
 </body>
 </html>

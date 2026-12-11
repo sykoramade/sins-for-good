@@ -27,7 +27,7 @@ Your job is mostly wiring and shipping, not building from scratch. Change the co
 
 **Teams:** Team Kids is Die Arche and Björn Schulz Stiftung. Team Paws is Tierheim Berlin and Deutscher Tierschutzbund.
 
-**Leaderboard titles:** under €50 Repeat Offender, €50–99 Certified Degenerate, €100+ Lost Cause.
+**Leaderboard titles:** under €100 Repeat Offender, €100+ Lost Cause.
 
 ## Step 1 — Supabase (≈15 min)
 
