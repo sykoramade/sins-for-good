@@ -15,9 +15,6 @@ const CONFIG = {
   SUPABASE_URL: "https://mypvkhamkunnftfzljsq.supabase.co",   // e.g. "https://abcd1234.supabase.co"
   SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15cHZraGFta3VubmZ0ZnpsanNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2NzMzNjcsImV4cCI6MjA2MzI0OTM2N30.15kXAIG0f5ntQur8ao1b3eAuwW-soAQb6bS9nkLS280",   // the anon / publishable key
 
-  GOAL: 500,                     // placeholder, confirm before party
-  DARE: "sings a song of the top sinner's choice",  // placeholder
-
   // label = phone menu, feed = how it reads on the projector
   SINS: [
     { id: "drink", label: "“Just one drink”",              feed: "had “just one drink”",           price: 10 },
@@ -95,10 +92,6 @@ const CONFIG = {
   .track{height:28px;background:var(--track);border-radius:99px;overflow:hidden;margin-bottom:34px}
   .fill{height:100%;border-radius:99px;transition:width .8s ease}
   .kids{color:var(--yellow)} .paws{color:var(--pink)}
-  .goal{margin-top:auto;border:2px dashed var(--pink);border-radius:18px;padding:30px 32px}
-  .goal b{font-size:27px;display:block;margin-bottom:18px;line-height:1.2}
-  .goal .track{height:20px;margin-bottom:14px}
-  .goal small{color:var(--muted);font-size:20px}
   .lb{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;
       padding:0 20px;height:86px;margin-bottom:14px}
   .lb .n{font-size:40px;color:var(--muted);width:56px}
@@ -212,11 +205,6 @@ const CONFIG = {
       <div class="track"><div class="fill" id="kidsBar" style="background:var(--yellow);width:0"></div></div>
       <div class="row paws"><span>Team Paws</span><span id="pawsAmt" style="color:var(--text)">€0</span></div>
       <div class="track"><div class="fill" id="pawsBar" style="background:var(--pink);width:0"></div></div>
-      <div class="goal">
-        <b id="goalText"></b>
-        <div class="track"><div class="fill" id="goalBar" style="background:var(--pink);width:0"></div></div>
-        <small id="goalLeft"></small>
-      </div>
     </div>
     <div class="col">
       <div class="s-h" style="margin-top:0">Biggest sinners</div>
@@ -397,13 +385,6 @@ function render(rows){
   $("pawsAmt").textContent = eur(paws);
   $("kidsBar").style.width = (kids / max * 100) + "%";
   $("pawsBar").style.width = (paws / max * 100) + "%";
-
-  const left = Math.max(0, CONFIG.GOAL - total);
-  $("goalText").textContent = left
-    ? `Unlock at ${eur(CONFIG.GOAL)}: Andrijana ${CONFIG.DARE}`
-    : `UNLOCKED! Andrijana ${CONFIG.DARE}`;
-  $("goalBar").style.width = Math.min(100, total / CONFIG.GOAL * 100) + "%";
-  $("goalLeft").textContent = left ? `${eur(left)} to go` : "Goal smashed. Pay up, birthday girl.";
 
   const top = Object.entries(named).map(([key, s]) => ({ key, ...s })).sort((a, b) => b.amt - a.amt).slice(0, 3);
   if (lastTotal !== null && total > lastTotal) celebrate(total - lastTotal);

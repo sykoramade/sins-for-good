@@ -21,7 +21,7 @@ Your job is mostly wiring and shipping, not building from scratch. Change the co
 - The phone form writes one row to Supabase, then redirects to the charity's donation page.
 - The projector re-reads all rows every 3 seconds and recalculates everything.
 
-**Projector shows:** running total, number of sinners, Team Kids vs Team Paws race, group goal with Andrijana's dare, top 3 named sinners (grouped by name, case-insensitive), and the last 4 confessions (name and sins only, no amounts or charity).
+**Projector shows:** running total, number of sinners, Team Kids vs Team Paws race, top 3 named sinners (grouped by name, case-insensitive), and the last 4 confessions (name and sins only, no amounts or charity).
 
 **Phone form, one screen:** tick sins → pick charity → type name (or tick "Stay anonymous", which shows a nudge) → "Pay €X to [charity] →".
 
@@ -57,7 +57,6 @@ No update or delete policy, on purpose: guests can add and read, nothing else.
 Everything editable is in the `CONFIG` block at the top of `index.html`:
 
 - `SUPABASE_URL`, `SUPABASE_KEY` — from step 1.
-- `GOAL`, `DARE` — **waiting on Chris.**
 - `SINS` — id, phone label, feed phrase, price. **Current list is placeholder; Chris to confirm.** Keep ids stable once the party starts.
 - `CHARITIES` — **verify each donation URL opens the right page on a phone.**
 
@@ -85,7 +84,7 @@ Fonts (Google Fonts) and the QR library (jsDelivr) load from CDNs, so the projec
 
 - [ ] Scanning the QR opens the form on iPhone and Android.
 - [ ] A submitted pledge appears on the projector within ~3 seconds.
-- [ ] Team bars, goal bar, leaderboard and feed all update correctly.
+- [ ] Team bars, leaderboard and feed all update correctly.
 - [ ] Anonymous pledges count toward totals but not the leaderboard.
 - [ ] Every charity button goes to the right donation page.
 
@@ -97,7 +96,6 @@ Fonts (Google Fonts) and the QR library (jsDelivr) load from CDNs, so the projec
 
 ## Open items for Chris
 
-1. Goal amount and Andrijana's dare.
-2. Final sin menu and prices.
-3. Check the four charity donation links (and whether Die Arche / Björn Schulz take PayPal).
-4. Guest and newcomer count for the "Partners in Crime" paper cards (not part of this build).
+1. Final sin menu and prices.
+2. Check the four charity donation links (and whether Die Arche / Björn Schulz take PayPal).
+3. Guest and newcomer count for the "Partners in Crime" paper cards (not part of this build).
